@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>API Security Analysis - Home</title>
+  <style>
+    :root {
+      --primary: #0b72ff;
+      --bg-dark: #0f1724;
+      --text: #333;
+      --border: #e0e0e0;
+    }
+    
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    
+    .container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 800px;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    
+    h1 {
+      margin: 0 0 0.5rem 0;
+      color: var(--bg-dark);
+      font-size: 2.2rem;
+    }
+    
+    .subtitle {
+      color: #666;
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    
+    @media (max-width: 600px) {
+      .links {
+        grid-template-columns: 1fr;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+    }
+    
+    .link-card {
+      background: #f8f9fa;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s;
+    }
+    
+    .link-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(11, 114, 255, 0.15);
+      transform: translateY(-2px);
+    }
+    
+    .link-card h2 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+    
+    .link-card p {
+      margin: 0.5rem 0 0 0;
+      font-size: 0.95rem;
+      color: #666;
+    }
+    
+    .icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .note {
+      background: #fff8f0;
+      border-left: 4px solid #ff9800;
+      padding: 1rem;
+      border-radius: 4px;
+      margin-top: 2rem;
+      text-align: left;
+    }
+    
+    .note strong {
+      color: #ff6f00;
+    }
+    
+    code {
+      background: #f0f0f0;
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+    
+    footer {
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      color: #666;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔒 API Security Analysis</h1>
+    <p class="subtitle">Complete Review & Reports</p>
+    
+    <div class="links">
+      <a href="report_website.html" class="link-card">
+        <div class="icon">📊</div>
+        <h2>Report Website</h2>
+        <p>Interactive findings, business impact, and remediation roadmap</p>
+      </a>
+      
+      <a href="analysis_report.html" class="link-card">
+        <div class="icon">📄</div>
+        <h2>HTML Report</h2>
+        <p>Styled technical report with all findings and evidence links</p>
+      </a>
+      
+      <a href="portfolio_site/" class="link-card">
+        <div class="icon">🏠</div>
+        <h2>Portfolio Site</h2>
+        <p>Project overview, methodology, and tools used</p>
+      </a>
+      
+      <a href="analysis_report.md" class="link-card">
+        <div class="icon">📝</div>
+        <h2>Markdown Report</h2>
+        <p>Raw markdown with all findings and remediation guidance</p>
+      </a>
+    </div>
+    
+    <div class="note">
+      <strong>📺 Quick View:</strong> Start with the <strong>Report Website</strong> for an interactive overview, or dive into the <strong>Report Website</strong> for detailed technical findings with evidence links to request/response snapshots and screenshots.
+    </div>
+    
+    <footer>
+      <p><strong>Generated:</strong> March 1, 2026 | <strong>Scope:</strong> JSONPlaceholder & ReqRes (public demo APIs)</p>
+      <p>All evidence (request/response snapshots, JSON, screenshots) is in the <code>screenshots/</code> folder.</p>
+    </footer>
+  </div>
+</body>
+</html>

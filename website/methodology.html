@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Methodology - API Security Analysis</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem 0; text-align: center; }
+        header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        nav { background: #333; padding: 1rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+        nav a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px; transition: 0.3s; }
+        nav a:hover { background: #667eea; }
+        main { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+        h2 { color: #667eea; font-size: 2rem; margin-bottom: 1rem; border-bottom: 3px solid #667eea; padding-bottom: 0.5rem; }
+        .step { background: #f8f9fa; padding: 1.5rem; margin: 1.5rem 0; border-radius: 8px; border-left: 4px solid #667eea; }
+        .step h3 { color: #667eea; margin-bottom: 0.5rem; font-size: 1.3rem; }
+        .step strong { color: #764ba2; }
+        footer { background: #333; color: white; text-align: center; padding: 1.5rem; margin-top: 2rem; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>🔒 API Security Risk Analysis</h1>
+    <p>Methodology & Process</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="project.html">Project</a>
+    <a href="methodology.html">Methodology</a>
+    <a href="findings.html">Findings</a>
+    <a href="report.html">Full Report</a>
+</nav>
+
+<main>
+    <section>
+        <h2>Complete Analysis Methodology</h2>
+        <p>The following steps describe our comprehensive, ethical approach to analyzing API security risks:</p>
+    </section>
+
+    <div class="step">
+        <h3>Step 1: Documentation Review</h3>
+        <p><strong>Objective:</strong> Understand API structure, endpoints, and authentication requirements.</p>
+        <p><strong>Process:</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Read public API documentation (JSONPlaceholder, ReqRes)</li>
+            <li>Catalog all available endpoints and HTTP methods</li>
+            <li>Note any stated authentication or rate limiting policies</li>
+            <li>Identify data types and expected response formats</li>
+        </ul>
+    </div>
+
+    <div class="step">
+        <h3>Step 2: Manual Request Testing</h3>
+        <p><strong>Objective:</strong> Capture actual request and response data for analysis.</p>
+        <p><strong>Tools:</strong> Postman, Insomnia, or Browser DevTools</p>
+        <p><strong>Process:</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Craft read-only GET requests to selected endpoints</li>
+            <li>Inspect request headers (User-Agent, Accept, Authorization, etc.)</li>
+            <li>Review response status codes and headers (Server, Content-Type, X-Frame-Options, etc.)</li>
+            <li>Examine response body for data sensitivity and structure</li>
+            <li>Capture screenshots for evidence and reporting</li>
+        </ul>
+    </div>
+
+    <div class="step">
+        <h3>Step 3: Automated Heuristic Analysis</h3>
+        <p><strong>Objective:</strong> Systematically scan for known API security weaknesses.</p>
+        <p><strong>Tool:</strong> `analysis.py` Python script</p>
+        <p><strong>Checks Performed:</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>✓ Open/unauthenticated endpoint detection</li>
+            <li>✓ Excessive data exposure (large collections without pagination)</li>
+            <li>✓ Server information disclosure (Server, X-Powered-By headers)</li>
+            <li>✓ Missing security headers (X-Frame-Options, Strict-Transport-Security)</li>
+            <li>✓ Rate limiting headers presence/absence</li>
+            <li>✓ Authentication tokens in query strings (anti-pattern detection)</li>
+            <li>✓ Sensitive field names in JSON responses (password, token, secret)</li>
+        </ul>
+    </div>
+
+    <div class="step">
+        <h3>Step 4: Risk Classification</h3>
+        <p><strong>Objective:</strong> Categorize findings and assess business impact.</p>
+        <p><strong>Severity Levels:</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li><strong style="color: #4caf50;">Low:</strong> Informational or hygiene issues (e.g., header disclosure, demo endpoints)</li>
+            <li><strong style="color: #ff9800;">Medium:</strong> Issues that could enable abuse or data leakage (e.g., missing rate limits, excessive data)</li>
+            <li><strong style="color: #f44336;">High:</strong> Vulnerabilities enabling unauthorized access or credential compromise</li>
+        </ul>
+    </div>
+
+    <div class="step">
+        <h3>Step 5: Business Impact Assessment</h3>
+        <p><strong>Objective:</strong> Explain findings in non-technical, business-friendly language.</p>
+        <p><strong>For Each Finding:</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Describe the issue clearly</li>
+            <li>Explain potential business consequences</li>
+            <li>Link to regulatory or operational risks</li>
+            <li>Provide context for why it matters to stakeholders</li>
+        </ul>
+    </div>
+
+    <div class="step">
+        <h3>Step 6: Remediation Recommendations</h3>
+        <p><strong>Objective:</strong> Provide actionable, prioritized fixes.</p>
+        <p><strong>For Each Finding:</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Suggest specific technical fix</li>
+            <li>Provide implementation guidance</li>
+            <li>Estimate effort and priority</li>
+            <li>Link to industry best practices</li>
+        </ul>
+    </div>
+
+    <div class="step">
+        <h3>Step 7: Professional Reporting</h3>
+        <p><strong>Objective:</strong> Document findings in a sharable, professional format.</p>
+        <p><strong>Deliverables:</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Markdown report with full methodology and findings</li>
+            <li>Styled HTML report with embedded screenshots</li>
+            <li>Interactive website for project presentation</li>
+            <li>Summary table of all risks with severity and remediation</li>
+        </ul>
+    </div>
+
+    <section style="margin-top: 2rem;">
+        <h2>Ethics & Safety</h2>
+        <p>This methodology strictly adheres to ethical hacking and responsible disclosure principles:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 1rem; line-height: 2;">
+            <li>✓ <strong>Read-Only:</strong> No POST, PUT, DELETE, or modification attempts</li>
+            <li>✓ <strong>No Exploitation:</strong> No attempts to breach or access unauthorized data</li>
+            <li>✓ <strong>Demo APIs Only:</strong> Restricted to public APIs intended for testing</li>
+            <li>✓ <strong>No Attack Traffic:</strong> No fuzzing, brute force, or DoS attempts</li>
+            <li>✓ <strong>Transparent:</strong> All testing goals and scope clearly defined</li>
+        </ul>
+    </section>
+</main>
+
+<footer>
+    <p>&copy; 2026 API Security Risk Analysis | Future Interns Cyber Security Project</p>
+</footer>
+</body>
+</html>

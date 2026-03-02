@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>API Security Portfolio</title>
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <style>
+        :root{--accent:#0b72ff;--bg:#0f1724;--card:#ffffff;--muted:#6b7280}
+        *{box-sizing:border-box}
+        body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0f1724 0%,#0b1220 100%);color:#e6eef8}
+        header{padding:2rem 1rem;text-align:center}
+        .container{max-width:1000px;margin:0 auto;padding:1rem}
+        .hero{background:linear-gradient(90deg,rgba(255,255,255,0.04),transparent);padding:2rem;border-radius:12px;display:flex;gap:1.5rem;align-items:center}
+        .hero h1{margin:0;font-size:1.8rem}
+        .hero p{margin:0;color:var(--muted)}
+        nav{display:flex;justify-content:center;margin:1rem 0}
+        nav a{color:var(--muted);text-decoration:none;margin:0 .6rem;padding:.4rem .6rem;border-radius:6px}
+        nav a:hover{background:rgba(255,255,255,0.03);color:#fff}
+        section{background:var(--card);color:#0b1220;padding:1.25rem;border-radius:10px;margin:1rem 0}
+        h2{margin-top:0}
+        .grid{display:grid;grid-template-columns:1fr 320px;gap:1rem}
+        @media(max-width:880px){.grid{grid-template-columns:1fr}}
+        .card{background:#fff;padding:1rem;border-radius:8px}
+        .button{display:inline-block;background:var(--accent);color:#fff;padding:.5rem .8rem;border-radius:8px;text-decoration:none}
+        footer{text-align:center;padding:1rem;color:var(--muted)}
+        code{background:#f3f4f6;padding:.15rem .3rem;border-radius:4px}
+        .meta{font-size:.9rem;color:#374151}
+    </style>
+</head>
+<body>
+    <header class="container">
+        <div class="hero">
+            <div>
+                <h1>API Security Risk Analysis</h1>
+                <p class="meta">Automated, ethical inspections of public/demo APIs with business-friendly reporting.</p>
+            </div>
+            <div style="margin-left:auto">
+                <a class="button" href="../analysis_report.html" target="_blank">Open Detailed Report</a>
+            </div>
+        </div>
+        <nav>
+            <a href="#overview">Overview</a>
+            <a href="#methodology">Methodology</a>
+            <a href="#tools">Tools</a>
+            <a href="#findings">Findings</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main class="container grid">
+        <div>
+            <section id="overview">
+                <h2>Overview</h2>
+                <p>This project inspects public demo APIs (for example JSONPlaceholder and ReqRes) using read-only requests and heuristic checks to highlight common API security issues and provide clear remediation guidance suitable for technical and business stakeholders.</p>
+            </section>
+
+            <section id="methodology">
+                <h2>Methodology</h2>
+                <ol>
+                    <li>Review API docs and enumerate endpoints.</li>
+                    <li>Perform read-only GET requests (no fuzzing, no auth brute force).</li>
+                    <li>Analyze headers and response payloads for risks (exposure, tokens, headers).</li>
+                    <li>Classify risk severity and produce remediation guidance.</li>
+                </ol>
+            </section>
+
+            <section id="findings">
+                <h2>Sample Findings</h2>
+                <ul>
+                    <li>Open/unauthenticated endpoints exposing data.</li>
+                    <li>Excessive data returned without pagination.</li>
+                    <li>Server information disclosure via headers.</li>
+                    <li>Missing security headers and rate-limit disclosures.</li>
+                </ul>
+            </section>
+        </div>
+
+        <aside>
+            <section id="tools" class="card">
+                <h3>Tools Used</h3>
+                <p class="meta">Scripted and manual testing:</p>
+                <ul>
+                    <li>Python 3 + <code>requests</code></li>
+                    <li>Postman / Insomnia for manual checks</li>
+                    <li>Browser DevTools (Network tab)</li>
+                </ul>
+                <p><a class="button" href="../analysis.py" download>Download Script</a></p>
+            </section>
+
+            <section class="card">
+                <h3>Quick Actions</h3>
+                <p class="meta">Serve locally to preview and capture evidence:</p>
+                <pre style="background:#f3f4f6;padding:.5rem;border-radius:6px;color:#0b1220">python -m http.server 8000
+# then open: http://localhost:8000/portfolio_site/</pre>
+            </section>
+        </aside>
+    </main>
+
+    <footer id="contact" class="container">
+        <p>Questions or changes? Reply here and I can update content or help deploy the site.</p>
+        <p>&copy; 2026 API Security Portfolio</p>
+    </footer>
+</body>
+</html>

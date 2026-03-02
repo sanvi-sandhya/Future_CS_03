@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>API Security Risk Analysis Report</title>
+  <style>
+    :root {
+      --primary: #0b72ff;
+      --bg-dark: #0f1724;
+      --bg-light: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-dark: #1a1a1a;
+      --text-muted: #666666;
+      --severity-high: #dc2626;
+      --severity-medium: #f59e0b;
+      --severity-low: #10b981;
+      --border: #e5e7eb;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+    
+    header {
+      background: linear-gradient(135deg, var(--bg-dark) 0%, #1a2d4e 100%);
+      color: #fff;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    
+    header h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+    
+    header p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 1.1rem;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    
+    nav {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    nav .container {
+      display: flex;
+      gap: 2rem;
+      padding: 1rem 2rem;
+      overflow-x: auto;
+    }
+    
+    nav a {
+      color: var(--text-dark);
+      text-decoration: none;
+      padding: 0.5rem 0;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.3s;
+    }
+    
+    nav a:hover,
+    nav a.active {
+      border-bottom-color: var(--primary);
+      color: var(--primary);
+    }
+    
+    main {
+      padding: 2rem 0;
+    }
+    
+    section {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+    }
+    
+    section h2 {
+      margin-top: 0;
+      color: var(--bg-dark);
+      font-size: 1.8rem;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 0.5rem;
+    }
+    
+    section h3 {
+      color: var(--bg-dark);
+      margin-top: 1.5rem;
+    }
+    
+    .endpoint {
+      background: var(--bg-light);
+      border-left: 4px solid var(--primary);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-radius: 4px;
+    }
+    
+    .endpoint h3 {
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+    
+    .endpoint-meta {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    
+    .badge-status-200 {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .badge-status-403 {
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+    
+    .finding {
+      background: #fff;
+      border-left: 5px solid;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      border-radius: 4px;
+    }
+    
+    .finding.severity-High {
+      border-left-color: var(--severity-high);
+      background: #fef2f2;
+    }
+    
+    .finding.severity-Medium {
+      border-left-color: var(--severity-medium);
+      background: #fffbf0;
+    }
+    
+    .finding.severity-Low {
+      border-left-color: var(--severity-low);
+      background: #f0fdf4;
+    }
+    
+    .finding-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    
+    .severity-tag {
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    
+    .severity-High .severity-tag {
+      background: var(--severity-high);
+      color: #fff;
+    }
+    
+    .severity-Medium .severity-tag {
+      background: var(--severity-medium);
+      color: #fff;
+    }
+    
+    .severity-Low .severity-tag {
+      background: var(--severity-low);
+      color: #fff;
+    }
+    
+    .finding-text {
+      font-size: 0.95rem;
+      margin: 0.5rem 0;
+    }
+    
+    .finding-label {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    
+    .evidence-links {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    .evidence-links a {
+      display: inline-block;
+      margin-right: 1rem;
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+    
+    .evidence-links a:hover {
+      background: #0a5fd8;
+    }
+    
+    .summary-box {
+      background: #f0f9ff;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .summary-box h3 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+    
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    
+    .impact-card {
+      background: var(--bg-light);
+      padding: 1.5rem;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+    }
+    
+    .impact-card h4 {
+      margin-top: 0;
+      color: var(--bg-dark);
+    }
+    
+    .remediation-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .remediation-list li {
+      padding: 0.75rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+    }
+    
+    .remediation-list li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--severity-low);
+      font-weight: bold;
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    
+    .stat-card {
+      background: var(--bg-light);
+      padding: 1.5rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    
+    footer {
+      background: var(--bg-dark);
+      color: #fff;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+    
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    
+    footer a:hover {
+      text-decoration: underline;
+    }
+    
+    .timestamp {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.8rem;
+      }
+      
+      nav .container {
+        padding: 1rem;
+        gap: 1rem;
+      }
+      
+      section {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔒 API Security Risk Analysis Report</h1>
+    <p>Ethical Security Review of Public Demo APIs</p>
+    <div class="timestamp">Generated: March 1, 2026</div>
+  </header>
+  
+  <nav>
+    <div class="container">
+      <a href="#overview" class="nav-link active">Overview</a>
+      <a href="#methodology" class="nav-link">Methodology</a>
+      <a href="#findings" class="nav-link">Findings</a>
+      <a href="#impact" class="nav-link">Business Impact</a>
+      <a href="#remediation" class="nav-link">Remediation</a>
+      <a href="#summary" class="nav-link">Summary</a>
+    </div>
+  </nav>
+  
+  <main class="container">
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>This report documents an ethical, read-only security review of public/demo APIs (JSONPlaceholder and ReqRes). Testing was limited to non-destructive GET requests to publicly documented endpoints. The goal is to identify common API security risks and provide clear, business-friendly remediation recommendations.</p>
+      
+      <div class="summary-box">
+        <h3>Key Findings Summary</h3>
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-number">5</div>
+            <div class="stat-label">Endpoints Tested</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">2</div>
+            <div class="stat-label">APIs Analyzed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">7</div>
+            <div class="stat-label">Unique Issues Found</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">33</div>
+            <div class="stat-label">Total Findings</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <section id="assignment">
+      <h2>Assignment & Requirements</h2>
+      <h3>About the Task</h3>
+      <p>Modern applications rely heavily on APIs. This assignment walks through a professional, ethical API security analysis focused on public/demo APIs to identify risks and recommend remediations.</p>
+
+      <h3>Objective</h3>
+      <ul>
+        <li>Analyze public or test APIs</li>
+        <li>Identify common API security risks and assess authentication/access control</li>
+        <li>Explain risks in simple business language and suggest clear remediation steps</li>
+      </ul>
+
+      <h3>Scope & Ethics</h3>
+      <p><strong>Allowed:</strong> testing public/demo APIs, read-only requests (GET), documentation review, header/token/response inspection.</p>
+      <p><strong>Not allowed:</strong> exploitation, flooding/DoS testing, attacking private or production APIs. Always obtain authorization before testing non-public systems.</p>
+
+      <h3>Tools</h3>
+      <p>Recommended: Postman, Insomnia, Browser DevTools, Python (`requests`), and standard documentation tools (Docs/Word/PDF).</p>
+
+      <h3>Sample APIs (Safe)</h3>
+      <ul>
+        <li><a href="https://jsonplaceholder.typicode.com" target="_blank">JSONPlaceholder</a></li>
+        <li><a href="https://reqres.in" target="_blank">ReqRes</a></li>
+        <li><a href="https://github.com/public-apis/public-apis" target="_blank">Public APIs list</a></li>
+      </ul>
+
+      <h3>Step-by-step</h3>
+      <ol>
+        <li>Select a demo/public API</li>
+        <li>Review documentation and enumerate endpoints</li>
+        <li>Send read-only requests and capture headers/responses</li>
+        <li>Identify and classify risks (Low/Medium/High)</li>
+        <li>Document findings, business impact, and remediation</li>
+      </ol>
+
+      <h3>Deliverables</h3>
+      <ul>
+        <li>Professional API Security Risk Analysis report (PDF/HTML/MD)</li>
+        <li>Screenshots/evidence of requests and responses</li>
+        <li>README describing tools, scope, methodology</li>
+      </ul>
+    </section>
+    
+    <section id="methodology">
+      <h2>Methodology</h2>
+      <h3>Scope</h3>
+      <p>Only public/demo APIs listed in the project configuration. No attacks, fuzzing, or authenticated brute-force attempts were performed.</p>
+      
+      <h3>Tools Used</h3>
+      <ul>
+        <li>Python 3 with <code>requests</code> library for scripted checks</li>
+        <li>Browser Developer Tools (Network tab) for manual inspection</li>
+        <li>Postman / Insomnia for verification (recommended)</li>
+      </ul>
+      
+      <h3>Approach</h3>
+      <ol>
+        <li>Review API documentation and enumerate endpoints</li>
+        <li>Perform read-only GET requests to each endpoint</li>
+        <li>Analyze HTTP status, headers, and response payloads</li>
+        <li>Check for security risks: unauthenticated access, data exposure, missing rate limits, information disclosure, missing security headers</li>
+        <li>Classify severity (Low, Medium, High) and provide remediation</li>
+      </ol>
+    </section>
+    
+    <section id="findings">
+      <h2>Detailed Findings</h2>
+      
+      <div class="endpoint">
+        <h3>📍 JSONPlaceholder: GET /posts</h3>
+        <div class="endpoint-meta">
+          <span class="badge badge-status-200">Status: 200 OK</span>
+        </div>
+        
+        <div class="finding severity-Low">
+          <div class="finding-title"><span class="severity-tag">Low</span> Open Endpoint</div>
+          <div class="finding-text">
+            <div class="finding-label">Explanation:</div>
+            Endpoint accessible without authentication.
+          </div>
+          <div class="finding-text">
+            <div class="finding-label">Remediation:</div>
+            Require proper authentication mechanisms for sensitive endpoints.
+          </div>
+        </div>
+        
+        <div class="finding severity-Medium">
+          <div class="finding-title"><span class="severity-tag">Medium</span> Excessive Data Exposure</div>
+          <div class="finding-text">
+            <div class="finding-label">Explanation:</div>
+            Response returns a large list of items (100+) without pagination.
+          </div>
+          <div class="finding-text">
+            <div class="finding-label">Remediation:</div>
+            Implement pagination, filtering, or reduce fields returned.
+          </div>
+        </div>
+        
+        <div class="finding severity-Low">
+          <div class="finding-title"><span class="severity-tag">Low</span> Server Information Disclosure</div>
+          <div class="finding-text">
+            <div class="finding-label">Explanation:</div>
+            Response includes <code>Server</code> and <code>X-Powered-By</code> headers revealing platform details.
+          </div>
+          <div class="finding-text">
+            <div class="finding-label">Remediation:</div>
+            Remove or obfuscate server/technology headers in production.
+          </div>
+        </div>
+        
+        <div class="finding severity-Low">
+          <div class="finding-title"><span class="severity-tag">Low</span> Missing Security Headers</div>
+          <div class="finding-text">
+            <div class="finding-label">Explanation:</div>
+            Response lacks <code>X-Frame-Options</code> and <code>Strict-Transport-Security</code> headers.
+          </div>
+          <div class="finding-text">
+            <div class="finding-label">Remediation:</div>
+            Add recommended security headers to all responses.
+          </div>
+        </div>
+        
+        <div class="evidence-links">
+          <a href="screenshots/jsonplaceholder.typicode.com_posts.txt" target="_blank">📄 Request/Response</a>
+          <a href="screenshots/jsonplaceholder.typicode.com_posts.json" target="_blank">📊 JSON Response</a>
+          <a href="screenshots/jsonplaceholder.typicode.com_posts.png" target="_blank">🖼️ Screenshot</a>
+        </div>
+      </div>
+      
+      <div class="endpoint">
+        <h3>📍 JSONPlaceholder: GET /comments</h3>
+        <div class="endpoint-meta">
+          <span class="badge badge-status-200">Status: 200 OK</span>
+        </div>
+        
+        <div class="finding severity-Low">
+          <div class="finding-title"><span class="severity-tag">Low</span> Open Endpoint</div>
+          <div class="finding-text">Endpoint accessible without authentication.</div>
+        </div>
+        
+        <div class="finding severity-Medium">
+          <div class="finding-title"><span class="severity-tag">Medium</span> Excessive Data Exposure</div>
+          <div class="finding-text">Response returns a large list of 500+ comment items without pagination.</div>
+        </div>
+        
+        <div class="evidence-links">
+          <a href="screenshots/jsonplaceholder.typicode.com_comments.txt" target="_blank">📄 Request/Response</a>
+          <a href="screenshots/jsonplaceholder.typicode.com_comments.json" target="_blank">📊 JSON Response</a>
+          <a href="screenshots/jsonplaceholder.typicode.com_comments.png" target="_blank">🖼️ Screenshot</a>
+        </div>
+      </div>
+      
+      <div class="endpoint">
+        <h3>📍 JSONPlaceholder: GET /users/1</h3>
+        <div class="endpoint-meta">
+          <span class="badge badge-status-200">Status: 200 OK</span>
+        </div>
+        
+        <div class="finding severity-Low">
+          <div class="finding-title"><span class="severity-tag">Low</span> Open Endpoint</div>
+          <div class="finding-text">Endpoint accessible without authentication. Returns user profile data.</div>
+        </div>
+        
+        <div class="evidence-links">
+          <a href="screenshots/jsonplaceholder.typicode.com_users_1.txt" target="_blank">📄 Request/Response</a>
+          <a href="screenshots/jsonplaceholder.typicode.com_users_1.json" target="_blank">📊 JSON Response</a>
+          <a href="screenshots/jsonplaceholder.typicode.com_users_1.png" target="_blank">🖼️ Screenshot</a>
+        </div>
+      </div>
+      
+      <div class="endpoint">
+        <h3>📍 ReqRes: GET /api/users?page=2</h3>
+        <div class="endpoint-meta">
+          <span class="badge badge-status-403">Status: 403 Forbidden</span>
+        </div>
+        
+        <div class="finding severity-Medium">
+          <div class="finding-title"><span class="severity-tag">Medium</span> Missing Rate Limiting</div>
+          <div class="finding-text">API response does not expose rate limit headers.</div>
+        </div>
+        
+        <div class="evidence-links">
+          <a href="screenshots/reqres.in_api_users_page_2.txt" target="_blank">📄 Request/Response</a>
+        </div>
+      </div>
+      
+      <div class="endpoint">
+        <h3>📍 ReqRes: GET /api/unknown</h3>
+        <div class="endpoint-meta">
+          <span class="badge badge-status-403">Status: 403 Forbidden</span>
+        </div>
+        
+        <div class="finding severity-Medium">
+          <div class="finding-title"><span class="severity-tag">Medium</span> Missing Rate Limiting</div>
+          <div class="finding-text">Rate limit headers are not disclosed in responses.</div>
+        </div>
+        
+        <div class="evidence-links">
+          <a href="screenshots/reqres.in_api_unknown.txt" target="_blank">📄 Request/Response</a>
+        </div>
+      </div>
+    </section>
+    
+    <section id="impact">
+      <h2>Business Impact</h2>
+      <p>The issues identified are common in publicly exposed APIs. Understanding their business impact helps prioritize remediation:</p>
+      
+      <div class="impact-grid">
+        <div class="impact-card">
+          <h4>🔓 Open/Unauthenticated Endpoints</h4>
+          <p><strong>Risk Level:</strong> Low–Medium</p>
+          <p>Public demo APIs allow unauthenticated reads. In production, this could expose user data or internal information, leading to reputational damage and privacy violations (GDPR/CCPA fines).</p>
+        </div>
+        
+        <div class="impact-card">
+          <h4>📊 Excessive Data Exposure</h4>
+          <p><strong>Risk Level:</strong> Medium</p>
+          <p>Returning large collections without pagination increases data leakage risk and can expose sensitive fields. It also increases hosting costs and reduces client performance.</p>
+        </div>
+        
+        <div class="impact-card">
+          <h4>⛔ Missing Rate Limiting</h4>
+          <p><strong>Risk Level:</strong> Medium</p>
+          <p>Without rate limits, attackers can abuse endpoints for scraping or create denial-of-service conditions, affecting availability and incurring unexpected operational costs.</p>
+        </div>
+        
+        <div class="impact-card">
+          <h4>ℹ️ Information Disclosure</h4>
+          <p><strong>Risk Level:</strong> Low</p>
+          <p>Server and framework headers reveal platform details that help attackers plan targeted exploits and social engineering campaigns.</p>
+        </div>
+        
+        <div class="impact-card">
+          <h4>🛡️ Missing Security Headers</h4>
+          <p><strong>Risk Level:</strong> Low</p>
+          <p>Absence of headers like <code>Strict-Transport-Security</code> increases the risk of protocol downgrade, clickjacking, and MIME-sniffing attacks.</p>
+        </div>
+      </div>
+    </section>
+    
+    <section id="remediation">
+      <h2>Remediation Roadmap</h2>
+      
+      <h3>Immediate Actions (High Priority)</h3>
+      <ul class="remediation-list">
+        <li><strong>Require authentication/authorization</strong> for endpoints returning user or business-sensitive data. Use token-based auth (OAuth2, JWT) with least-privilege scopes.</li>
+        <li><strong>Implement rate limiting and quotas</strong> (e.g., 1000 requests/hour per API key). Expose standard rate limit headers.</li>
+        <li><strong>Add pagination and field filtering</strong> to collection endpoints. Adopt server-side pagination with reasonable defaults (25–100 items).</li>
+      </ul>
+      
+      <h3>Short-Term Actions (Medium Priority)</h3>
+      <ul class="remediation-list">
+        <li><strong>Remove or mask technology headers</strong> (<code>Server</code>, <code>X-Powered-By</code>) to reduce reconnaissance surface.</li>
+        <li><strong>Add recommended security headers</strong>: <code>Strict-Transport-Security</code>, <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code>.</li>
+        <li><strong>Avoid transmitting secrets in URLs</strong>; require tokens in headers (e.g., <code>Authorization: Bearer &lt;token&gt;</code>).</li>
+      </ul>
+      
+      <h3>Ongoing Actions</h3>
+      <ul class="remediation-list">
+        <li><strong>Perform input validation</strong> and adopt positive allow-lists on all accepting endpoints to reduce injection risk.</li>
+        <li><strong>Integrate API security checks into CI/CD</strong> (automated scripts, security scanners).</li>
+        <li><strong>Schedule periodic security reviews</strong> (quarterly or after major changes).</li>
+        <li>Re-run automated checks and perform manual verification after remediation.</li>
+      </ul>
+    </section>
+    
+    <section id="references">
+      <h2>References & Resources</h2>
+      <ul>
+        <li><a href="https://github.com/OWASP/API-Security" target="_blank">OWASP API Security Top 10</a> (Official project)</li>
+        <li><a href="https://github.com/shieldfy/API-Security-Checklist" target="_blank">API Security Checklist</a> (Shieldfy)</li>
+        <li><a href="https://github.com/public-apis/public-apis" target="_blank">Public APIs for Testing &amp; Learning</a> (public-apis)</li>
+      </ul>
+    </section>
+
+    <section id="summary">
+      <h2>Summary & Next Steps</h2>
+      
+      <p>This review demonstrates how lightweight, ethical checks uncover practical API security gaps. The identified issues are common and well-understood; remediation is straightforward with proper prioritization.</p>
+      
+      <h3>Recommended Next Steps</h3>
+      <ol>
+        <li><strong>Review findings with stakeholders</strong> to align on priorities and resource allocation.</li>
+        <li><strong>Patch high-impact items</strong> (auth, rate limiting, pagination) in development and staging environments.</li>
+        <li><strong>Re-run automated checks</strong> (using <code>analysis.py</code>) after each round of fixes.</li>
+        <li><strong>Perform manual verification</strong> with Postman/Insomnia on patched endpoints.</li>
+        <li><strong>Deploy to production</strong> with monitoring and logging actively enabled.</li>
+        <li><strong>Monitor and maintain</strong> API security with quarterly reviews and incident response plans.</li>
+      </ol>
+      
+      <h3>Project Artifacts</h3>
+      <p>All materials are included in the <code>api_security_analysis_report_bundle.zip</code>:</p>
+      <ul>
+        <li><code>analysis_report.md</code> – Detailed markdown report</li>
+        <li><code>analysis_report.html</code> – Styled HTML report</li>
+        <li><code>report_website.html</code> – This professional report website</li>
+        <li><code>screenshots/</code> – Text snapshots, JSON responses, and PNG screenshots</li>
+        <li><code>analysis.py</code> – Reusable analysis script</li>
+        <li><code>portfolio_site/</code> – Portfolio/overview page</li>
+      </ul>
+    </section>
+  </main>
+  
+  <footer>
+    <p><strong>API Security Risk Analysis Report</strong></p>
+    <p>Generated: March 1, 2026 | Report Version 1.0</p>
+    <p>This is an ethical, read-only assessment limited to public/demo APIs. Always obtain authorization before testing production systems.</p>
+    <p><a href="analysis_report.md" target="_blank">📄 View Markdown Report</a> | <a href="analysis_report.html" target="_blank">📊 View HTML Report</a> | <a href="portfolio_site/" target="_blank">🏠 Portfolio Site</a></p>
+  </footer>
+
+  <script>
+    // Simple navigation active state
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+    
+    // Scroll to section
+    window.addEventListener('hashchange', () => {
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === location.hash) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
